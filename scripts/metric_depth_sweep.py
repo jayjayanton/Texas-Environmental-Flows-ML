@@ -46,9 +46,10 @@ def run(df: pd.DataFrame, metric_count: int, max_depth: int,
     results = []
     for region, group in df.groupby("region", dropna=True, sort=True):
         y_all = group[responses].apply(pd.to_numeric, errors="coerce")
+        valid_responses = np.isfinite(y_all).fillna(False).all(axis=1)
         for metric in metrics:
             x_all = pd.to_numeric(group[metric], errors="coerce")
-            valid = x_all.notna() & np.isfinite(x_all) & y_all.notna().all(axis=1) & np.isfinite(y_all).all(axis=1)
+            valid = np.isfinite(x_all) & valid_responses
             x = x_all.loc[valid].to_numpy().reshape(-1, 1)
             y = y_all.loc[valid].to_numpy()
             if len(x) < 2:
